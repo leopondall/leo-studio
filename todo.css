@@ -18,7 +18,7 @@ body {
     display: grid;
     place-items: center;
     padding: 24px;
-    font-family: "Comic Sans MS", "Chalkboard SE", "Comic Neue", "Trebuchet MS", cursive;
+    font-family: "Fredoka", sans-serif;
     font-weight: 600;
     color: var(--ink);
     background:
@@ -64,9 +64,9 @@ button {
 
 h1 {
     margin: 0;
-    font-family: "Comic Sans MS", "Chalkboard SE", "Comic Neue", "Trebuchet MS", cursive;
+    font-family: "Fredoka", sans-serif;
     font-size: clamp(2.2rem, 7vw, 3.5rem);
-    font-weight: 900;
+    font-weight: 700;
     line-height: 1;
     letter-spacing: -0.04em;
 }

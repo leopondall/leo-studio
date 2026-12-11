@@ -1,4 +1,4 @@
-const CACHE_NAME = "my-todo-v3";
+const CACHE_NAME = "my-todo-v4";
 const APP_FILES = [
     "./",
     "./index.html",
