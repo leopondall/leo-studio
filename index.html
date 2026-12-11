@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#ff4500">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="My Todo">
+    <title>My Todo</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml" href="todo-icon.svg">
+    <link rel="apple-touch-icon" href="todo-icon.svg">
+    <link rel="stylesheet" href="todo.css?v=3">
+</head>
+<body>
+    <main class="app">
+        <header class="app-header">
+            <p class="eyebrow">Today</p>
+            <h1>My Todo</h1>
+            <p id="taskSummary" class="task-summary" aria-live="polite"></p>
+        </header>
+
+        <button id="installButton" class="install-button" type="button" hidden>
+            <span aria-hidden="true">↓</span> Download app
+        </button>
+
+        <form id="todoForm" class="todo-form">
+            <label class="sr-only" for="taskInput">Task name</label>
+            <input type="text" id="taskInput" placeholder="What needs to be done?" autocomplete="off" maxlength="100">
+            <button id="addButton" type="submit">Add Task</button>
+        </form>
+
+        <div class="toolbar">
+            <div class="filters" aria-label="Filter tasks">
+                <button class="filter active" type="button" data-filter="all">All</button>
+                <button class="filter" type="button" data-filter="active">Active</button>
+                <button class="filter" type="button" data-filter="completed">Completed</button>
+            </div>
+            <button id="clearCompleted" class="clear-button" type="button">Clear completed</button>
+        </div>
+
+        <ul id="todoList" class="todo-list" aria-label="Todo tasks"></ul>
+    </main>
+
+    <script src="todo.js?v=3" defer></script>
+</body>
+</html>
