@@ -11,7 +11,7 @@
     <link rel="manifest" href="manifest.json">
     <link rel="icon" type="image/svg+xml" href="todo-icon.svg">
     <link rel="apple-touch-icon" href="todo-icon.svg">
-    <link rel="stylesheet" href="todo.css?v=4">
+    <link rel="stylesheet" href="todo.css?v=6">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -34,6 +34,16 @@
             <button id="addButton" type="submit">Add Task</button>
         </form>
 
+        <section class="reminder-panel" aria-labelledby="reminderTitle">
+            <div class="reminder-heading">
+                <div>
+                    <p class="reminder-title" id="reminderTitle">Browser reminders</p>
+                    <p class="reminder-status" id="reminderStatus" aria-live="polite">Get a notification every 8 hours while tasks are unfinished. Keep this app open; overdue reminders are checked when you reopen it.</p>
+                </div>
+            </div>
+            <button id="reminderToggle" class="reminder-toggle" type="button">Enable browser reminders</button>
+        </section>
+
         <div class="toolbar">
             <div class="filters" aria-label="Filter tasks">
                 <button class="filter active" type="button" data-filter="all">All</button>
@@ -46,6 +56,6 @@
         <ul id="todoList" class="todo-list" aria-label="Todo tasks"></ul>
     </main>
 
-    <script src="todo.js?v=4" defer></script>
+    <script src="todo.js?v=6" defer></script>
 </body>
 </html>

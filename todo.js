@@ -5,10 +5,16 @@ const taskSummary = document.querySelector("#taskSummary");
 const filterButtons = document.querySelectorAll(".filter");
 const clearCompletedButton = document.querySelector("#clearCompleted");
 const installButton = document.querySelector("#installButton");
+const reminderButton = document.querySelector("#reminderToggle");
+const reminderStatus = document.querySelector("#reminderStatus");
+const reminderEnabledKey = "todoBrowserRemindersEnabled";
+const nextReminderKey = "todoBrowserNextReminderAt";
+const reminderInterval = 8 * 60 * 60 * 1000;
 
 let tasks = loadTasks();
 let currentFilter = "all";
 let installPrompt = null;
+let reminderTimeout = null;
 
 function loadTasks() {
     try {
@@ -20,6 +26,128 @@ function loadTasks() {
 
 function saveTasks() {
     localStorage.setItem("todoTasks", JSON.stringify(tasks));
+    updateBrowserReminderSchedule();
+}
+
+function areBrowserRemindersEnabled() {
+    return localStorage.getItem(reminderEnabledKey) === "true";
+}
+
+function setReminderStatus(message) {
+    reminderStatus.textContent = message;
+}
+
+function clearReminderTimeout() {
+    if (reminderTimeout !== null) {
+        window.clearTimeout(reminderTimeout);
+        reminderTimeout = null;
+    }
+}
+
+async function showBrowserReminder(remainingTasks) {
+    const options = {
+        body: `You have ${remainingTasks} unfinished task${remainingTasks === 1 ? "" : "s"}. Open My Todo to review them.`,
+        icon: "./todo-icon.svg",
+        tag: "todo-reminder"
+    };
+
+    if ("serviceWorker" in navigator) {
+        const registration = await navigator.serviceWorker.ready;
+        await registration.showNotification("My Todo reminder", options);
+        return;
+    }
+
+    new Notification("My Todo reminder", options);
+}
+
+async function sendBrowserReminder() {
+    reminderTimeout = null;
+    if (!areBrowserRemindersEnabled()) return;
+
+    const remainingTasks = tasks.filter((task) => !task.completed).length;
+    if (remainingTasks === 0) {
+        updateBrowserReminderSchedule();
+        return;
+    }
+
+    try {
+        await showBrowserReminder(remainingTasks);
+        localStorage.setItem(nextReminderKey, String(Date.now() + reminderInterval));
+        updateBrowserReminderSchedule();
+    } catch (error) {
+        console.error("Could not show browser reminder:", error);
+        setReminderStatus("Could not show a notification. Check your browser notification settings.");
+    }
+}
+
+function updateBrowserReminderSchedule() {
+    clearReminderTimeout();
+
+    if (!("Notification" in window) || !window.isSecureContext) {
+        reminderButton.disabled = true;
+        setReminderStatus("Browser notifications need a supported browser and a secure connection (HTTPS or localhost).");
+        return;
+    }
+
+    reminderButton.disabled = false;
+    const enabled = areBrowserRemindersEnabled();
+    reminderButton.textContent = enabled && Notification.permission === "granted"
+        ? "Turn off reminders"
+        : "Enable browser reminders";
+
+    if (!enabled) {
+        setReminderStatus("Get a notification every 8 hours while tasks are unfinished. Keep this app open; overdue reminders are checked when you reopen it.");
+        return;
+    }
+
+    if (Notification.permission !== "granted") {
+        setReminderStatus(Notification.permission === "denied"
+            ? "Notifications are blocked. Allow them in your browser settings to receive reminders."
+            : "Select Enable browser reminders and allow notifications to get started.");
+        return;
+    }
+
+    const remainingTasks = tasks.filter((task) => !task.completed).length;
+    if (remainingTasks === 0) {
+        localStorage.removeItem(nextReminderKey);
+        setReminderStatus("Reminders are on. The 8-hour schedule starts when you have unfinished tasks.");
+        return;
+    }
+
+    let nextReminderAt = Number(localStorage.getItem(nextReminderKey));
+    if (!Number.isFinite(nextReminderAt) || nextReminderAt <= 0) {
+        nextReminderAt = Date.now() + reminderInterval;
+        localStorage.setItem(nextReminderKey, String(nextReminderAt));
+    }
+
+    setReminderStatus("Reminders are on for unfinished tasks. They run while this app is open.");
+    reminderTimeout = window.setTimeout(sendBrowserReminder, Math.max(0, nextReminderAt - Date.now()));
+}
+
+async function toggleBrowserReminders() {
+    if (areBrowserRemindersEnabled() && Notification.permission === "granted") {
+        localStorage.setItem(reminderEnabledKey, "false");
+        localStorage.removeItem(nextReminderKey);
+        updateBrowserReminderSchedule();
+        return;
+    }
+
+    try {
+        const permission = await Notification.requestPermission();
+        if (permission !== "granted") {
+            setReminderStatus(permission === "denied"
+                ? "Notifications are blocked. Allow them in your browser settings to receive reminders."
+                : "Allow notifications to enable browser reminders.");
+            return;
+        }
+
+        localStorage.setItem(reminderEnabledKey, "true");
+        localStorage.removeItem(nextReminderKey);
+        updateBrowserReminderSchedule();
+    } catch (error) {
+        console.error("Could not enable browser reminders:", error);
+        setReminderStatus("Could not enable browser notifications. Check your browser settings.");
+    }
 }
 
 function updateSummary() {
@@ -197,4 +325,6 @@ clearCompletedButton.addEventListener("click", () => {
     renderTasks();
 });
 
+reminderButton.addEventListener("click", toggleBrowserReminders);
+updateBrowserReminderSchedule();
 renderTasks();
